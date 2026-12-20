@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock · Lita Pack & 3D</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#1B1B3A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <header>
+    <div class="marca">
+      <img src="icon.svg" alt="" width="40" height="40">
+      <div>
+        <div class="nombre">Lita <span class="pack">Pack</span> <span class="tresd">&amp; 3D</span></div>
+        <div class="bajada">Control de stock</div>
+      </div>
+    </div>
+    <div class="quien oculto" id="quien">
+      <span id="quienNombre"></span>
+      <button id="btnSalir" class="salir">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- PIN -->
+    <section id="vistaPin" class="tarjeta pin">
+      <h1>Ingresá tu PIN</h1>
+      <p class="gris">El mismo de la asistencia.</p>
+      <div class="puntos" id="puntos" aria-live="polite"></div>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="10" aria-label="PIN">
+      <div class="teclado" id="teclado">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="borrar" class="suave" aria-label="Borrar">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok" aria-label="Continuar">→</button>
+      </div>
+    </section>
+
+    <!-- App -->
+    <section id="vistaApp" class="oculto">
+      <nav class="pestanas" id="pestanas">
+        <button data-p="stock" class="activa">Stock</button>
+        <button data-p="pedidos">En camino <span id="cuentaPedidos" class="globo oculto"></span></button>
+        <button data-p="movs">Movimientos</button>
+        <button data-p="nuevo" class="soloDueno oculto">+ Producto</button>
+      </nav>
+
+      <!-- Stock -->
+      <div id="pStock">
+        <div class="buscar">
+          <input id="buscar" type="search" placeholder="Buscar producto o código…" autocomplete="off">
+          <button id="btnRecargar" class="recargar" title="Actualizar" aria-label="Actualizar">↻</button>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div id="resumen" class="gris resumen"></div>
+        <ul class="lista" id="lista"></ul>
+      </div>
+
+      <!-- Pedidos -->
+      <div id="pPedidos" class="oculto"></div>
+
+      <!-- Movimientos -->
+      <div id="pMovs" class="oculto">
+        <ul class="movs" id="movs"></ul>
+      </div>
+
+      <!-- Producto nuevo / editar (dueño) -->
+      <div id="pNuevo" class="oculto">
+        <div class="tarjeta form">
+          <h1 id="formTitulo">Producto nuevo</h1>
+          <label for="fNombre">Nombre</label>
+          <input id="fNombre" maxlength="120" placeholder="Ej.: Vaso térmico 240 cc x 50">
+          <div class="dos">
+            <div><label for="fCategoria">Categoría</label><select id="fCategoria"></select></div>
+            <div><label for="fUnidad">Se cuenta por</label><select id="fUnidad"></select></div>
+          </div>
+          <div class="dos">
+            <div><label for="fUbicacion">Ubicación</label><input id="fUbicacion" maxlength="60" placeholder="Ej.: Depósito"></div>
+            <div><label for="fMinimo">Avisar cuando queden</label><input id="fMinimo" type="number" min="0" step="any" placeholder="Ej.: 5"></div>
+          </div>
+          <div class="dos soloAlta">
+            <div><label for="fInicial">Cuántos hay hoy</label><input id="fInicial" type="number" min="0" step="any" value="0"></div>
+            <div><label for="fCodigo">Código (opcional)</label><input id="fCodigo" maxlength="30" placeholder="Se pone solo"></div>
+          </div>
+          <button id="btnGuardarProducto" class="grande violeta">Guardar</button>
+          <button id="btnCancelarProducto" class="link">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conexión -->
+    <section id="vistaConexion" class="tarjeta oculto conexion">
+      <h1>Conectar con la planilla</h1>
+      <p class="gris">Si en esta computadora ya está la app de asistencia, se usa la misma conexión y no hace falta tocar nada. Si no, pegá la dirección que termina en <b>/exec</b> y la clave del local.</p>
+      <input id="url" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+      <label class="gris" for="clave">Clave del local</label>
+      <input id="clave" type="password" autocomplete="off" placeholder="Clave del local">
+      <button id="btnGuardarUrl" class="grande violeta">Guardar</button>
+      <button id="btnCancelarUrl" class="link">Volver</button>
+    </section>
+
+    <div id="msg" class="msg" role="status"></div>
+  </main>
+
+  <!-- Ventana de un producto -->
+  <div id="fondo" class="fondo oculto">
+    <div class="ventana" role="dialog" aria-modal="true" aria-labelledby="vTitulo">
+      <button id="vCerrar" class="cerrar" aria-label="Cerrar">✕</button>
+      <h1 id="vTitulo"></h1>
+      <div id="vSub" class="gris"></div>
+      <div class="vStock"><span id="vNumero"></span> <small id="vUnidad"></small></div>
+      <div id="vCamino" class="camino oculto"></div>
+
+      <div class="acciones" id="vAcciones">
+        <button data-t="entrada" class="accion verde">Entró</button>
+        <button data-t="salida" class="accion naranja">Salió</button>
+        <button data-t="abrir" class="accion violeta soloFil">Abrí una bobina</button>
+      </div>
+
+      <div id="vForm" class="oculto">
+        <div class="cantidad">
+          <button id="menos" class="paso" aria-label="Uno menos">−</button>
+          <input id="vCant" type="number" min="1" step="any" value="1" aria-label="Cantidad">
+          <button id="mas" class="paso" aria-label="Uno más">+</button>
+        </div>
+        <div class="motivos" id="vMotivos"></div>
+        <input id="vMotivoOtro" class="oculto" maxlength="120" placeholder="Contá qué pasó">
+        <button id="vConfirmar" class="grande verde">Confirmar</button>
+        <button id="vVolver" class="link">Volver</button>
+      </div>
+
+      <div class="dueno soloDueno oculto" id="vDueno">
+        <h2>Solo dueño</h2>
+        <div class="ajuste">
+          <input id="vContado" type="number" min="0" step="any" placeholder="Cuántos contaste">
+          <button id="vAjustar" class="chico violeta">Corregir por conteo</button>
+        </div>
+        <button id="vEditar" class="link">Editar producto</button>
+      </div>
+      <div id="vMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <footer><button id="btnConexion" class="link chico">Conexión</button></footer>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>

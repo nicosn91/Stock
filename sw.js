@@ -1,6 +1,6 @@
 // Guarda la pantalla para que abra rápido. Los datos (script.google.com) nunca se guardan:
 // sin internet la app avisa y no carga nada.
-var CACHE = 'stock-v2';
+var CACHE = 'stock-v3';
 var ARCHIVOS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'logo.svg', 'icon-192.png'];
 
 self.addEventListener('install', function (e) {

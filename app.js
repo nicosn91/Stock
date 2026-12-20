@@ -41,7 +41,11 @@
     }).then(function (r) { return r.json(); }, function () {
       throw new Error('Sin conexión. Revisá internet y probá de nuevo.');
     }).then(function (d) {
-      if (!d.ok) throw new Error(String(d.error || 'Error').replace(/^Error: /, ''));
+      if (!d.ok) {
+        var m = String(d.error || 'Error').replace(/^Error: /, '');
+        if (/no está habilitada/.test(m)) m = 'Este dispositivo no tiene la clave del local. Tocá «Conexión» abajo y pegala (te la pasa el dueño).';
+        throw new Error(m);
+      }
       return d.data;
     });
   }
